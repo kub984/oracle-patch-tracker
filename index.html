@@ -1,128 +1,631 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Oracle DB Patch Release Tracker</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oracle Database Patch Release Tracker</title><style>
+:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;--color-fg:#1f2430;--color-fg-muted:#5b6475;--color-panel:#fff;--color-border-line:#dfe3ea;--cds-radius:.75rem;--cds-pad-sm:.5rem;--cds-pad-lg:1.25rem;--cds-pad-xl:1.75rem;--cds-gap-sm:.6rem;--cds-gap-md:1rem;--cds-font-size-caption:.82rem;--cds-font-size-body:.95rem;--cds-font-size-heading:1.15rem;--cds-font-size-title:1.9rem;--cds-font-weight-medium:600;--cds-font-mono:ui-monospace,Menlo,Consolas,monospace}
+html,body{margin:0;background:#f4f5f8}
+#dash-root{max-width:1200px;margin:0 auto;padding:1rem}
+</style></head><body><div id="dash-root">
 <style>
-:root{--navy:#1b2430;--card:#232b38;--card-border:#38424f;--muted:#9aa5b1;--white:#f4f6f8;--accent:#d6007a;--accent2:#cc0000;--green:#3ddc97;--amber:#f0a93a;--blue:#6fa8dc}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--navy);color:var(--white);min-height:100vh}
-header{background:linear-gradient(90deg,var(--accent2),var(--accent));padding:28px 40px}
-header h1{margin:0;font-size:28px}header p{margin:6px 0 0;font-size:14px;opacity:.9}
-.tab-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.tab-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px;font-weight:bold;padding:9px 18px;border-radius:999px;cursor:pointer}
-.tab-btn.active{background:#fff;color:var(--accent2)}
-.wrap{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
-.section-title{font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin:32px 0 14px;display:flex;align-items:center;gap:10px}
-.section-title::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--accent2),var(--accent))}
-.note{font-size:13px;color:var(--muted);margin:6px 0 12px;line-height:1.5}
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-@media(max-width:800px){.kpi-row{grid-template-columns:repeat(2,1fr)}header{padding:22px}}
-.kpi-card{position:relative;background:linear-gradient(165deg,#2b3647 0%,var(--card) 100%);border:1px solid var(--card-border);border-radius:12px;padding:16px 18px 16px 20px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.kpi-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--k,var(--muted))}
-.kpi-card .label{font-size:10px;font-weight:bold;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
-.kpi-card .value{font-size:30px;font-weight:800;margin:8px 0 4px;letter-spacing:-.5px}
-.kpi-card .sub{font-size:11px;font-weight:bold;color:var(--k,var(--muted))}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.btns button{background:rgba(255,255,255,.08);border:1px solid var(--card-border);color:var(--white);border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:bold;cursor:pointer}
-.btns button.on{background:linear-gradient(90deg,var(--accent2),var(--accent));border-color:transparent;color:#fff}
-.btns button.act{background:#2e3846;border-radius:8px}
-.table-card{margin-top:10px;border-radius:12px;overflow:auto;border:1px solid var(--card-border);box-shadow:0 6px 18px rgba(0,0,0,.25)}
-table.rt{width:100%;border-collapse:collapse;font-size:13px}
-table.rt th,table.rt td{padding:11px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
-table.rt th{background:linear-gradient(90deg,rgba(223,0,0,.14),rgba(214,0,122,.14));font-size:11px;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid var(--accent)}
-table.rt tbody tr{background:var(--card)}table.rt tbody tr:nth-child(even){background:#2a3444}table.rt tbody tr:hover{background:#3a4a5e}
-table.rt tbody tr:last-child td{border-bottom:none}
-.chip{display:inline-block;border-radius:999px;color:#fff;padding:1px 10px;font-weight:bold;font-size:11.5px}.c19{background:#6a4fc9}.c26{background:#2a86a8}
-.st-rel{color:var(--green);font-weight:bold}.st-sch{color:var(--amber);font-weight:bold}
-a{color:#ff7fb8}a:hover{color:#fff}
-.panel{display:none}.panel.show{display:block}
-.card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:16px 20px;margin-top:10px}
-.card ol,.card ul{margin:6px 0 0;padding-left:22px;line-height:1.75;font-size:13.5px}
-.card h3{margin:18px 0 4px;font-size:14px}.card h3:first-child{margin-top:0}
-code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:4px;font-family:"Courier New",monospace;font-size:12.5px}
-.why{border-left:4px solid var(--amber);background:rgba(240,169,58,.08);padding:10px 14px;border-radius:6px;font-size:13px;margin:10px 0}
-footer{text-align:center;padding:10px 0;font-size:11px;color:#fff;background:var(--accent2)}
-</style></head><body>
-<header><h1>Oracle DB Patch Release Tracker: 19c and 26ai</h1>
-<p>Which Oracle patches are released, which patch numbers to download, and how to apply them. Snapshot taken 16 Dec 2026; ask for a fresh copy after each monthly release.</p>
-<div class="tab-nav"><button class="tab-btn active" data-tab="dl">Patches to download</button><button class="tab-btn" data-tab="cal">Release calendar</button><button class="tab-btn" data-tab="apply">How to apply</button></div></header>
-<div class="wrap">
-<div class="kpi-row">
-<div class="kpi-card" style="--k:#3ddc97"><div class="label">Latest 19c Release Update</div><div class="value">19.33</div><div class="sub">Released 20 Oct 2026</div></div>
-<div class="kpi-card" style="--k:#6fa8dc"><div class="label">Latest 26ai Release Update</div><div class="value">23.26.4</div><div class="sub">Released 20 Oct 2026</div></div>
-<div class="kpi-card" style="--k:#f0a93a"><div class="label">Next Oracle release</div><div class="value" id="knext">-</div><div class="sub" id="knextsub"></div></div>
-<div class="kpi-card" style="--k:#9aa5b1"><div class="label">Releases so far in 2026</div><div class="value" id="kytd">-</div><div class="sub">Release Updates and monthly CSPUs</div></div>
+#dash-root{--dash-gutter:1rem}
+.op-page{--crimson:#a51c30;--crimson-dk:#6b0f1f;--indigo:#6a5acd;--blue:#2a8bb0;--teal:#1f9a8a;--orange:#f08c00;width:100%;font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.op-hero{background:linear-gradient(110deg,#a51c30 0%,#8a1529 55%,#6b0f1f 100%);color:#fff;border-radius:var(--cds-radius);padding:var(--cds-pad-xl);box-shadow:0 6px 18px rgba(107,15,31,.3);display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end;justify-content:space-between}
+.op-brand{margin:0 0 .9rem;font-size:var(--cds-font-size-caption);letter-spacing:.12em;text-transform:uppercase;font-weight:var(--cds-font-weight-medium)}
+.op-brand b{font-family:var(--font-anthropic-serif);letter-spacing:.14em}
+.op-brand span{opacity:.8;margin-left:.6rem;padding-left:.6rem;border-left:1px solid rgba(255,255,255,.5)}
+.op-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;color:#fff}
+.op-sub{margin:.35rem 0 0;color:rgba(255,255,255,.85);font-size:var(--cds-font-size-body)}
+.op-take{margin:.6rem 0 0;font-size:var(--cds-font-size-body);color:#fff}
+.op-live{margin:.5rem 0 0;font-size:var(--cds-font-size-caption);color:rgba(255,255,255,.85)}
+.op-fresh{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;justify-content:space-between;border:1px solid var(--fc,var(--teal));background:color-mix(in srgb,var(--fc,var(--teal)) 10%,var(--color-panel));border-left:5px solid var(--fc,var(--teal));border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-lg);font-size:var(--cds-font-size-body)}
+.op-fresh.op-stale{--fc:var(--orange)}
+.op-fresh-msg{font-weight:var(--cds-font-weight-medium)}
+.op-refresh{font:inherit;font-size:var(--cds-font-size-caption);cursor:pointer;border:1px solid var(--crimson);background:var(--crimson);color:#fff;border-radius:.5rem;padding:.4rem .9rem}
+.op-refresh:hover{background:var(--crimson-dk)}
+.op-controls{display:flex;gap:var(--cds-gap-sm);flex-wrap:wrap;align-items:center}
+.op-controls select{font:inherit;padding:.4rem .8rem;border-radius:.5rem;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff}
+.op-controls select option{color:#111}
+.op-seg{display:inline-flex;border:1px solid rgba(255,255,255,.6);border-radius:.5rem;overflow:hidden}
+.op-seg button{font:inherit;border:0;background:transparent;color:#fff;padding:.4rem .9rem;cursor:pointer}
+.op-seg button.on{background:#fff;color:var(--crimson)}
+.op-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--cds-gap-md)}
+.op-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.op-kpi{border-top:4px solid var(--kc);background:color-mix(in srgb,var(--kc) 9%,var(--color-panel));border-color:color-mix(in srgb,var(--kc) 30%,var(--color-border-line));border-top-color:var(--kc)}
+.op-k1{--kc:var(--indigo)}.op-k2{--kc:var(--blue)}.op-k3{--kc:var(--orange)}.op-k4{--kc:var(--teal)}
+.op-kpi small{display:flex;align-items:center;gap:.5rem;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.op-kpi small::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:var(--kc)}
+.op-big{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:.5rem 0 .4rem;color:var(--kc);font-variant-numeric:tabular-nums}
+.op-kpi em{font-style:normal;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.op-sec{border-top:3px solid var(--teal)}.op-sec2{border-top:3px solid var(--blue)}
+.op-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;display:flex;align-items:center;gap:.6rem}
+.op-h::before{content:"";width:.2rem;height:1.1rem;background:var(--crimson);border-radius:2px}
+.op-note{margin:.35rem 0 var(--cds-gap-sm);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.op-dbcard{margin-top:var(--cds-gap-sm);--dc:var(--indigo)}
+.op-dbcard.op-db26{--dc:var(--blue)}
+.op-dbcard h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);display:flex;align-items:center;gap:.5rem}
+.op-dbcard h3::before{content:"";width:.7rem;height:.7rem;border-radius:2px;background:var(--dc)}
+.op-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--cds-gap-sm)}
+.op-tile{--sc:#94a3b8;border:1px solid color-mix(in srgb,var(--sc) 40%,transparent);border-top:4px solid var(--sc);background:color-mix(in srgb,var(--sc) 10%,var(--color-panel));border-radius:var(--cds-radius);padding:var(--cds-pad-sm);display:flex;flex-direction:column;gap:.25rem;min-height:6.8rem}
+.op-tile b{font-weight:var(--cds-font-weight-medium)}
+.op-tile span{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.op-tile .op-patch{color:var(--color-fg);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.op-released{--sc:var(--teal)}.op-pending{--sc:var(--orange)}.op-none{--sc:#94a3b8}
+.op-chip{display:inline-block;align-self:flex-start;padding:.1rem .55rem;border-radius:1rem;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);white-space:nowrap;background:var(--sc);color:#fff}
+.op-tile span.op-chip{color:#fff}
+.op-dbchip{display:inline-block;padding:.1rem .55rem;border-radius:1rem;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:#fff;background:var(--indigo)}
+.op-dbchip.op-db26{background:var(--blue)}
+.op-tablebox{overflow:auto;max-height:34rem;border-radius:var(--cds-radius)}
+.op-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);min-width:52rem}
+.op-table th{position:sticky;top:0;background:var(--crimson);color:#fff;text-align:left;font-weight:var(--cds-font-weight-medium);padding:.6rem .7rem}
+.op-table td{padding:.6rem .7rem;border-bottom:1px solid var(--color-border-line);vertical-align:top;font-variant-numeric:tabular-nums}
+.op-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--crimson) 4%,transparent)}
+.op-plink{color:var(--crimson);text-decoration:underline;text-underline-offset:2px;font-weight:var(--cds-font-weight-medium)}
+.op-plink::after{content:" \2197";font-size:.85em}
+.op-plink:hover{color:var(--crimson-dk)}
+.op-sec3{border-top:3px solid var(--indigo)}
+.op-dltable{min-width:40rem}
+.op-pb{border:1px dashed var(--indigo);border-radius:var(--cds-radius);padding:var(--cds-gap-sm);margin-bottom:var(--cds-gap-sm)}
+.op-pbtext{width:100%;box-sizing:border-box;font-family:var(--cds-font-mono,monospace);font-size:.8rem}
+.op-pbrow{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin:var(--cds-gap-sm) 0}
+.op-pbdoc{min-width:14rem}
+.op-sec4{border-top:3px solid var(--indigo)}
+.op-steps{margin:var(--cds-gap-sm) 0;padding-left:1.4rem;line-height:1.6}
+.op-steps code{font-size:.85em;background:color-mix(in srgb,var(--indigo) 10%,transparent);padding:0 .25rem;border-radius:3px}
+.op-dlinfo{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;margin:var(--cds-gap-sm) 0 var(--cds-gap-md);position:relative;z-index:0}
+.op-dlinfo .op-note{margin:0}
+.op-dlinfo .op-mbtn{flex:none}
+.op-mbtns{display:flex;flex-wrap:wrap;gap:.4rem;margin:var(--cds-gap-sm) 0}
+.op-mbtn{border:1px solid var(--indigo);background:transparent;color:var(--indigo);border-radius:999px;padding:.25rem .8rem;cursor:pointer;font:inherit;font-size:.85rem}
+.op-mbtn.op-mon{background:var(--indigo);color:#fff}
+.op-dltable td:nth-child(4){font-weight:var(--cds-font-weight-medium)}
+.op-h3{margin-top:var(--cds-gap-md)}
+.op-pendtable{min-width:44rem}
+.op-signin{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;justify-content:space-between;border:1px solid var(--indigo);border-left:5px solid var(--indigo);background:color-mix(in srgb,var(--indigo) 8%,var(--color-panel));border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-lg);font-size:var(--cds-font-size-body)}
+.op-signin-btn{text-decoration:none;display:inline-block;background:var(--indigo);border-color:var(--indigo)}
+.op-signin-btn:hover{background:#4f43a8}
+.op-credit{background:#c00000;color:#fff;text-align:center;font-size:.7rem;padding:.35rem .75rem;border-radius:var(--cds-radius);margin-top:var(--cds-gap-sm)}
+</style>
+<div class="op-page">
+<header class="op-hero">
+<div>
+<p class="op-brand"><b>Harvard University</b><span>HUIT</span></p>
+<h1 class="op-title">Oracle Database Patch Release Tracker</h1>
+<p class="op-sub">Oracle Database 19c and Oracle AI Database 26ai · quarterly Release Updates (CPU) and monthly security patches (CSPU)</p>
+<p class="op-take" data-draw="takeaway" data-source="summary">—</p>
+<p class="op-live" data-draw="live" data-source="summary">—</p>
 </div>
-
-<div class="panel show" id="p-dl">
-<div class="section-title">Patches to download</div>
-<p class="note">Pick a month. Linux x86-64 and Windows x86-64 patches only. On Linux the Monthly Recommended Patch (MRP) already contains the CSPU fixes, so do not apply the CSPU as well. Each patch number opens Oracle's download page, which asks you to sign in with your own My Oracle Support account.</p>
-<div class="btns" id="months"></div><div class="btns" id="dbs"></div><div class="btns"><button class="act" id="copybtn" type="button">Copy patch numbers</button></div>
-<div id="info"></div>
-<div class="table-card"><table class="rt"><thead><tr><th>Month</th><th>Database</th><th>Patch</th><th>Patch number</th><th>Platform</th><th>What it is</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="op-controls">
+<select id="op-year" class="op-year" aria-label="Year"><option value="2026">2026</option><option value="2027">2027</option></select>
+<div class="op-seg" role="group" aria-label="Database"><button type="button" data-db="all">Both</button><button type="button" data-db="19c">19c</button><button type="button" data-db="26ai">26ai</button></div>
 </div>
-
-<div class="panel" id="p-cal">
-<div class="section-title">Release calendar</div>
-<p class="note">Oracle releases a Release Update each quarter (Jan, Apr, Jul, Oct) and a Critical Security Patch Update (CSPU) in the other months. Dates marked scheduled can still move.</p>
-<div class="table-card"><table class="rt"><thead><tr><th>Month</th><th>Release date</th><th>What Oracle releases (19c and 26ai)</th><th>Status</th></tr></thead><tbody id="cal"></tbody></table></div>
+</header>
+<div class="op-fresh">
+<span class="op-fresh-msg" data-draw="freshmsg" data-source="summary">—</span>
+<button type="button" class="op-refresh" title="Reloads this page to pick up the newest saved data. It cannot contact Oracle; to re-check Oracle, ask Claude.">Reload latest saved data</button>
 </div>
-
-<div class="panel" id="p-apply">
-<div class="section-title">Applying the patches</div>
-<p class="note">General sequence for a single-instance database. Always follow the README inside each patch, and test on a non-production database first. RAC, Grid Infrastructure and Data Guard have extra steps.</p>
-<div class="card">
-<h3>Order to apply (Linux x86-64)</h3><ol>
-<li><strong>OPatch</strong> (6880880) first.</li><li><strong>Database Release Update</strong>, only if the database is not already on that release.</li>
-<li><strong>OJVM</strong> (19c), after the Release Update.</li><li><strong>Monthly Recommended Patch (MRP)</strong> for the month.</li>
-<li><strong>JDK Bundle Patch</strong> and any interim patches.</li><li><strong>Datapatch</strong> once at the end.</li></ol>
-<h3>Steps</h3><ol>
-<li>Download and unzip each patch into its own folder, owned by the Oracle software owner.</li>
-<li>Back up the Oracle home and the database.</li>
-<li>Update OPatch: rename the old <code>OPatch</code> folder, unzip 6880880 into the Oracle home, check <code>opatch version</code>.</li>
-<li>Run <code>opatch prereq CheckConflictAgainstOHWithDetail -ph ./</code> in each patch folder.</li>
+<div class="op-signin">
+<span><b>Before you download:</b> sign in to My Oracle Support once. After that, each patch number in “Patches to download” opens that patch’s download page.</span>
+<a class="op-refresh op-signin-btn" href="https://support.oracle.com/" target="_blank" rel="noopener noreferrer">Sign in to My Oracle Support</a>
+</div>
+<section class="op-kpis">
+<div class="op-card op-kpi op-k1"><small>Latest 19c Release Update</small><b class="op-big" data-draw="k19" data-source="summary" data-field="latest_19c">—</b><em>Latest quarterly Release Update</em></div>
+<div class="op-card op-kpi op-k2"><small>Latest 26ai Release Update</small><b class="op-big" data-draw="k26" data-source="summary" data-field="latest_26ai">—</b><em>Latest quarterly Release Update</em></div>
+<div class="op-card op-kpi op-k3"><small>Next Oracle release</small><b class="op-big" data-draw="knext" data-source="summary" data-field="next_date">—</b><em>Next CPU or CSPU drop</em></div>
+<div class="op-card op-kpi op-k4"><small>Releases so far this year</small><b class="op-big" data-draw="kytd" data-source="summary" data-field="released_ytd">—</b><em>CPU and CSPU drops, this calendar year</em></div>
+</section>
+<section class="op-card op-sec">
+<h2 class="op-h">Release calendar</h2>
+<p class="op-note">Green: released. Amber: not yet released. Grey: no release that month. Status updates by itself on each release date. Click a released patch name to open Oracle's advisory for that month. Where a patch document link is shown, it opens the My Oracle Support document (sign-in required). The patch numbers to download are in the section below.</p>
+<div data-draw="tiles" data-source="patches"></div>
+</section>
+<section class="op-card op-sec3">
+<h2 class="op-h">Patches to download</h2>
+<p class="op-note">Patch numbers to download from My Oracle Support (login required). In a Release Update month take OPatch, the Database Release Update, the JDK Bundle Patch (and OJVM on 19c) and any one-off fixes released with it. In a security-update (CSPU) month take OPatch and the CSPU, plus the latest Release Update and JDK Bundle Patch if your database is not on them yet. Click a patch number to open its details page. Always confirm a number in My Oracle Support before downloading. Patch reference for every release: <a class="op-plink" href="https://support.oracle.com/rs?type=doc&amp;id=2118136.2" target="_blank" rel="noopener noreferrer">Doc ID 2118136.2</a>.</p>
+<div class="op-mbtns" role="group" aria-label="Month" data-draw="dlmonths" data-source="dlpatches"></div>
+<div class="op-dlinfo" data-draw="dlinfo" data-source="dlpatches"></div>
+<div class="op-tablebox">
+<table class="op-table op-dltable" data-source="dlpatches" data-row-key="id">
+<thead><tr><th data-field="month_label">Month</th><th data-field="db">Database</th><th data-field="kind">Patch</th><th data-field="patch_no">Patch number</th><th data-field="platform">Platform</th><th data-field="name">What it is</th></tr></thead>
+<tbody data-draw="dlrows"></tbody>
+</table>
+</div>
+<h3 class="op-h op-h3">Released, patch numbers not added yet</h3>
+<p class="op-note">These releases are out. This is the set of patches to download for each one. OPatch is always patch 6880880. For the other numbers, open the advisory (its “Patch Availability Document” column links to the My Oracle Support page that lists them) or Doc ID 2118136.2.</p>
+<div class="op-tablebox">
+<table class="op-table op-pendtable">
+<thead><tr><th>Month</th><th>Database</th><th>Patches to download</th><th>Find the numbers</th></tr></thead>
+<tbody data-draw="dlpending" data-source="patches dlpatches"></tbody>
+</table>
+</div>
+</section>
+<section class="op-card op-sec4">
+<h2 class="op-h">Applying the patches</h2>
+<p class="op-note">General sequence and steps for a single-instance database. Always follow the README inside each patch: it is the final word, and RAC, Grid Infrastructure and Data Guard have extra steps. Test on a non-production database first.</p>
+<h3 class="op-h op-h3">Order to apply (Linux x86-64)</h3>
+<ol class="op-steps">
+<li><strong>OPatch</strong> (6880880): replace the OPatch folder in the Oracle home first, so every later patch uses the current version.</li>
+<li><strong>Database Release Update</strong>: only if the database is not already on that release (for example 19.33).</li>
+<li><strong>OJVM</strong> (19c): after the Release Update, when your database uses Java.</li>
+<li><strong>Monthly Recommended Patch (MRP)</strong> for the month. It already contains the CSPU fixes, so do not apply the CSPU as well.</li>
+<li><strong>JDK Bundle Patch</strong> and any <strong>interim (one-off) patches</strong> your team needs.</li>
+<li><strong>Datapatch</strong>, once, at the end, to load the SQL changes into the database.</li>
+</ol>
+<h3 class="op-h op-h3">Steps</h3>
+<ol class="op-steps">
+<li>Download the patches and unzip each one into its own folder, owned by the Oracle software owner.</li>
+<li>Back up the Oracle home and the OPatch folder. Take a database backup.</li>
+<li>Update OPatch: rename the old <code>OPatch</code> folder, unzip patch 6880880 into the Oracle home, then check <code>$ORACLE_HOME/OPatch/opatch version</code>.</li>
+<li>For each patch folder run the conflict check: <code>opatch prereq CheckConflictAgainstOHWithDetail -ph ./</code></li>
+<li>Stop the database, listener and any agents that use the Oracle home.</li>
+<li>From each patch folder, in the order above, run <code>$ORACLE_HOME/OPatch/opatch apply</code></li>
+<li>Start the database (and listener), then run <code>$ORACLE_HOME/OPatch/datapatch -verbose</code></li>
+<li>Check the result: <code>opatch lspatches</code>, and in SQL*Plus <code>select patch_id, status from dba_registry_sqlpatch;</code> should show SUCCESS. Recompile invalid objects with <code>@?/rdbms/admin/utlrp.sql</code></li>
+</ol>
+<h3 class="op-h op-h3">If you need to roll back</h3>
+<ol class="op-steps">
 <li>Stop the database, listener and agents that use the Oracle home.</li>
-<li>In each patch folder, in order, run <code>$ORACLE_HOME/OPatch/opatch apply</code></li>
-<li>Start the database and listener, then run <code>$ORACLE_HOME/OPatch/datapatch -verbose</code></li>
-<li>Check: <code>opatch lspatches</code>; <code>select patch_id, status from dba_registry_sqlpatch;</code> shows SUCCESS; run <code>@?/rdbms/admin/utlrp.sql</code></li></ol>
-<h3>If you need to roll back</h3><ol>
-<li>Stop the database, listener and agents.</li><li>Roll back the patch, newest first: <code>opatch rollback -id &lt;patch number&gt;</code></li>
-<li>Start the database and run <code>datapatch -verbose</code>.</li><li>Confirm with <code>opatch lspatches</code> and <code>dba_registry_sqlpatch</code>. If the home is damaged, restore it from the backup.</li></ol>
-<h3>After patching</h3><ul><li>Database and listener are up and the alert log shows no new errors.</li><li>Every applied patch is listed by <code>opatch lspatches</code>.</li><li>No invalid objects remain after <code>utlrp.sql</code>.</li><li>Applications connect and run a normal test transaction.</li></ul>
-<h3>Windows x86-64</h3><p class="note">Apply the Windows CSPU (it includes OJVM) after OPatch. Stop the database service, listener and every Windows service that uses the Oracle home, run <code>opatch apply</code> from the patch folder, start the services, then run datapatch as above. Follow the Windows README in the patch.</p>
-</div></div>
+<li>Roll back the patch that caused the problem, newest first: <code>$ORACLE_HOME/OPatch/opatch rollback -id &lt;patch number&gt;</code></li>
+<li>Start the database, then run <code>$ORACLE_HOME/OPatch/datapatch -verbose</code> so the database matches the home again.</li>
+<li>Confirm with <code>opatch lspatches</code> and <code>dba_registry_sqlpatch</code>. If the home itself is damaged, restore it from the backup taken before patching.</li>
+</ol>
+<h3 class="op-h op-h3">After patching: quick checks</h3>
+<ul class="op-steps">
+<li>The database and listener are up, and the alert log shows no new errors.</li>
+<li><code>opatch lspatches</code> lists every patch you applied.</li>
+<li><code>dba_registry_sqlpatch</code> shows SUCCESS for each one, and no invalid objects remain after <code>utlrp.sql</code>.</li>
+<li>Applications connect and run a normal test transaction.</li>
+</ul>
+<h3 class="op-h op-h3">Windows x86-64</h3>
+<p class="op-note">Apply the Windows CSPU (it includes OJVM) after OPatch. Stop the database service, listener and every Windows service that uses the Oracle home, run <code>opatch apply</code> from the patch folder, start the services, then run datapatch as above. Follow the Windows README in the patch.</p>
+</section>
+<section class="op-card op-sec2">
+<h2 class="op-h">What each patch is</h2>
+<p class="op-note">Patch numbers are not shown: they live in the My Oracle Support Patch Availability Document linked from each Oracle advisory (oracle.com/security-alerts). “Derived” release versions are inferred from Oracle’s affected-version ranges or the Release Update sequence.</p>
+<div class="op-tablebox">
+<table class="op-table" data-source="patches" data-row-key="id">
+<thead><tr><th data-field="month_label">Month</th><th data-field="db">Database</th><th data-field="type">Release type</th><th data-field="release_date_label">Date</th><th>Status</th><th data-field="patch">Patch</th><th data-field="basis">Basis</th><th data-field="description">What it is</th></tr></thead>
+<tbody data-draw="rows"></tbody>
+</table>
 </div>
-<footer>Developed By :- Kunal Bhatt</footer>
+</section>
+<footer class="op-credit">Developed By :- Kunal Bhatt</footer>
+</div>
+
 <script>
-const DL=[{"id":"19c-2026-07-39222882","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"OJVM","kind_order":4,"patch_no":"39222882","name":"OJVM Release Update 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-07-39329591","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"39329591","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-07-39342215","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"Interim patch","kind_order":6,"patch_no":"39342215","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-07-39472050","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"Database Release Update","kind_order":3,"patch_no":"39472050","name":"Database Release Update 19.32 (July 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-07-39548190","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"Interim patch","kind_order":6,"patch_no":"39548190","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-07-39640336","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"Interim patch","kind_order":6,"patch_no":"39640336","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-07-6880880","db":"19c","month":"2026-07","month_label":"Jul 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 19c (Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39222882","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"OJVM","kind_order":4,"patch_no":"39222882","name":"OJVM Release Update 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39342215","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"Interim patch","kind_order":6,"patch_no":"39342215","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39472050","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"Database Release Update","kind_order":3,"patch_no":"39472050","name":"Database Release Update 19.32 (July 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39548190","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"Interim patch","kind_order":6,"patch_no":"39548190","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39640336","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"Interim patch","kind_order":6,"patch_no":"39640336","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39791916","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"39791916","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-08-39834034","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"CSPU","kind_order":2,"patch_no":"39834034","name":"Critical Security Patch Update, August 2026","platform":"Confirm on patch page"},{"id":"19c-2026-08-6880880","db":"19c","month":"2026-08","month_label":"Aug 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 19c (Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39222882","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"OJVM","kind_order":4,"patch_no":"39222882","name":"OJVM Release Update 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39342215","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"Interim patch","kind_order":6,"patch_no":"39342215","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39472050","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"Database Release Update","kind_order":3,"patch_no":"39472050","name":"Database Release Update 19.32 (July 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39548190","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"Interim patch","kind_order":6,"patch_no":"39548190","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39640336","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"Interim patch","kind_order":6,"patch_no":"39640336","name":"One-off fix released with 19.32","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39791916","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"39791916","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-09-39971265","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"CSPU","kind_order":2,"patch_no":"39971265","name":"Critical Security Patch Update, September 2026","platform":"Confirm on patch page"},{"id":"19c-2026-09-6880880","db":"19c","month":"2026-09","month_label":"Sep 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 19c (Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-10-39803650","db":"19c","month":"2026-10","month_label":"Oct 2026","kind":"OJVM","kind_order":4,"patch_no":"39803650","name":"OJVM Release Update 19.33","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-10-39915792","db":"19c","month":"2026-10","month_label":"Oct 2026","kind":"Database Release Update","kind_order":3,"patch_no":"39915792","name":"Database Release Update 19.33 (October 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-10-40154378","db":"19c","month":"2026-10","month_label":"Oct 2026","kind":"Interim patch","kind_order":6,"patch_no":"40154378","name":"One-off fix released with 19.33","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-10-40192005","db":"19c","month":"2026-10","month_label":"Oct 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"40192005","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-10-6880880","db":"19c","month":"2026-10","month_label":"Oct 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 19c (Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-10-40007731","db":"26ai","month":"2026-10","month_label":"Oct 2026","kind":"Database Release Update","kind_order":3,"patch_no":"40007731","name":"Database Release Update 23.26.4 (October 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-10-40189504","db":"26ai","month":"2026-10","month_label":"Oct 2026","kind":"Interim patch","kind_order":6,"patch_no":"40189504","name":"One-off fix released with 23.26.4","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-10-40192148","db":"26ai","month":"2026-10","month_label":"Oct 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"40192148","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-10-6880880","db":"26ai","month":"2026-10","month_label":"Oct 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 26ai (23.0.0.0.0, Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-11-40007731","db":"26ai","month":"2026-11","month_label":"Nov 2026","kind":"Database Release Update","kind_order":3,"patch_no":"40007731","name":"Database Release Update 23.26.4 (October 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-11-40189504","db":"26ai","month":"2026-11","month_label":"Nov 2026","kind":"Interim patch","kind_order":6,"patch_no":"40189504","name":"One-off fix released with 23.26.4","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-11-40196142","db":"26ai","month":"2026-11","month_label":"Nov 2026","kind":"MRP (Linux)","kind_order":2,"patch_no":"40196142","name":"Database MRP 23.26.4.0.0 (Nov 2026)","platform":"Linux x86-64"},{"id":"26ai-2026-11-40245307","db":"26ai","month":"2026-11","month_label":"Nov 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"40245307","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-11-6880880","db":"26ai","month":"2026-11","month_label":"Nov 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 26ai (23.0.0.0.0, Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-12-40007731","db":"26ai","month":"2026-12","month_label":"Dec 2026","kind":"Database Release Update","kind_order":3,"patch_no":"40007731","name":"Database Release Update 23.26.4 (October 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-12-40189504","db":"26ai","month":"2026-12","month_label":"Dec 2026","kind":"Interim patch","kind_order":6,"patch_no":"40189504","name":"One-off fix released with 23.26.4","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-12-40245307","db":"26ai","month":"2026-12","month_label":"Dec 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"40245307","name":"JDK Bundle Patch","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"26ai-2026-12-40384919","db":"26ai","month":"2026-12","month_label":"Dec 2026","kind":"MRP (Linux)","kind_order":2,"patch_no":"40384919","name":"Database MRP 23.26.4.0.0 (Dec 2026)","platform":"Linux x86-64"},{"id":"26ai-2026-12-6880880","db":"26ai","month":"2026-12","month_label":"Dec 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 26ai (23.0.0.0.0, Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-12-39803650","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"OJVM","kind_order":4,"patch_no":"39803650","name":"OJVM Release Update 19.33","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-12-39915792","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"Database Release Update","kind_order":3,"patch_no":"39915792","name":"Database Release Update 19.33 (October 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-12-40154378","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"Interim patch","kind_order":6,"patch_no":"40154378","name":"One-off fix released with 19.33","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-12-40245331","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"40245331","name":"JDK Bundle Patch (JDK 8u513)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-12-6880880","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 19c (Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-12-40384939","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"MRP (Linux)","kind_order":7,"patch_no":"40384939","name":"Database MRP 19.33.0.0.261215 (includes CSPU fixes)","platform":"Linux x86-64"},{"id":"19c-2026-11-39803650","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"OJVM","kind_order":4,"patch_no":"39803650","name":"OJVM Release Update 19.33","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-11-39915792","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"Database Release Update","kind_order":3,"patch_no":"39915792","name":"Database Release Update 19.33 (October 2026)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-11-40154378","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"Interim patch","kind_order":6,"patch_no":"40154378","name":"One-off fix released with 19.33","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-11-40245331","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"JDK Bundle","kind_order":5,"patch_no":"40245331","name":"JDK Bundle Patch (JDK 8u513)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-11-6880880","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"OPatch","kind_order":1,"patch_no":"6880880","name":"OPatch for 19c (Linux x86-64)","platform":"Linux or Windows x86-64 (choose on download page)"},{"id":"19c-2026-11-40245657","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"CSPU (Windows)","kind_order":2,"patch_no":"40245657","name":"Database CSPU 19.33.0.0.261117 (November 2026)","platform":"Windows x86-64 (with OJVM)"},{"id":"19c-2026-11-40196156","db":"19c","month":"2026-11","month_label":"Nov 2026","kind":"MRP (Linux)","kind_order":7,"patch_no":"40196156","name":"Database MRP 19.33.0.0.261117 (includes CSPU fixes)","platform":"Linux x86-64"},{"id":"19c-2026-12-40375216","db":"19c","month":"2026-12","month_label":"Dec 2026","kind":"CSPU (Windows)","kind_order":2,"patch_no":"40375216","name":"Database CSPU 19.33.0.0.261215 (December 2026)","platform":"Windows x86-64 (with OJVM)"}];const CAL=[["Jan 2026", "2026-01-20", "Release Update 19.30 / 23.26.1"], ["Apr 2026", "2026-04-21", "Release Update 19.31 / 23.26.2"], ["May 2026", "2026-05-28", "CSPU (monthly)"], ["Jun 2026", "2026-06-16", "CSPU (monthly)"], ["Jul 2026", "2026-07-21", "Release Update 19.32 / 23.26.3"], ["Aug 2026", "2026-08-18", "CSPU (monthly)"], ["Sep 2026", "2026-09-15", "CSPU (monthly)"], ["Oct 2026", "2026-10-20", "Release Update 19.33 / 23.26.4"], ["Nov 2026", "2026-11-17", "CSPU (monthly)"], ["Dec 2026", "2026-12-15", "CSPU (monthly)"], ["Jan 2027", "2027-01-19", "Release Update (scheduled)"], ["Feb 2027", "2027-02-16", "CSPU (scheduled)"], ["Mar 2027", "2027-03-16", "CSPU (scheduled)"], ["Apr 2027", "2027-04-20", "Release Update (scheduled)"], ["May 2027", "2027-05-18", "CSPU (scheduled)"], ["Jun 2027", "2027-06-16", "CSPU (scheduled)"], ["Jul 2027", "2027-07-20", "Release Update (scheduled)"], ["Oct 2027", "2027-10-19", "Release Update (scheduled)"]];
-const NOTES={'2026-12':'Fixes CVE-2026-127506 (Oracle Text, rated 9.9). It affects 19c up to 19.33, so a 19.33 database still needs the December MRP (Linux) or CSPU (Windows).'};
-const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const today=new Date().toISOString().slice(0,10);
-document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active',x===b));['dl','cal','apply'].forEach(k=>document.getElementById('p-'+k).classList.toggle('show',k===b.dataset.tab))});
-const nxt=CAL.find(r=>r[1]>today);
-document.getElementById('knext').textContent=nxt?nxt[0]:'To be announced';
-document.getElementById('knextsub').textContent=nxt?nxt[1]+' · '+nxt[2]:'';
-document.getElementById('kytd').textContent=CAL.filter(r=>r[1].slice(0,4)==='2026'&&r[1]<=today).length;
-const cal=document.getElementById('cal');
-CAL.forEach(r=>{const tr=document.createElement('tr');const rel=r[1]<=today;const s=mk('span',rel?'st-rel':'st-sch',rel?'Released':'Scheduled');const td=document.createElement('td');td.appendChild(s);tr.append(mk('td','',r[0]),mk('td','',r[1]),mk('td','',r[2]),td);cal.appendChild(tr)});
-let month='',dbsel='all';
-const months=()=>{const m=new Map();DL.filter(r=>dbsel==='all'||r.db===dbsel).forEach(r=>m.set(r.month,r.month_label));return Array.from(m).sort((a,b)=>a[0]<b[0]?1:-1)};
-let curRows=[];
-function draw(){
- const ms=months();if(!ms.some(x=>x[0]===month))month=ms[0]?ms[0][0]:'';
- document.getElementById('months').replaceChildren(...ms.map(([k,l])=>{const b=mk('button',k===month?'on':'',l);b.onclick=()=>{month=k;draw()};return b}));
- document.getElementById('dbs').replaceChildren(...[['all','Both'],['19c','19c'],['26ai','26ai']].map(([k,l])=>{const b=mk('button',k===dbsel?'on':'',l);b.onclick=()=>{dbsel=k;draw()};return b}));
- const rows=DL.filter(r=>r.month===month&&(dbsel==='all'||r.db===dbsel)).sort((a,b)=>a.db<b.db?-1:a.db>b.db?1:a.kind_order-b.kind_order);curRows=rows;
- const vers=[];['19c','26ai'].forEach(d=>{if(dbsel!=='all'&&dbsel!==d)return;const rs=rows.filter(r=>r.db===d);const m=rs.find(r=>/^MRP/.test(r.kind))||rs.find(r=>r.kind==='Database Release Update');const v=m?(/(?:MRP|Release Update) ([0-9][0-9.]*)/.exec(m.name)||[])[1]:'';if(v)vers.push(d+' '+v)});
- const info=document.getElementById('info');const kids=[];
- if(vers.length)kids.push(mk('p','note','Version after patching: '+vers.join(' · ')));
- if(NOTES[month])kids.push(mk('div','why','Why patch this month: '+NOTES[month]));
- info.replaceChildren(...kids);
- document.getElementById('rows').replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');
-  const c2=document.createElement('td');c2.appendChild(mk('span','chip '+(r.db==='19c'?'c19':'c26'),r.db));
-  const c4=document.createElement('td');const a=mk('a','',r.patch_no);a.href='https://updates.oracle.com/download/'+encodeURIComponent(r.patch_no)+'.html';a.target='_blank';a.rel='noopener noreferrer';c4.appendChild(a);
-  tr.append(mk('td','',r.month_label),c2,mk('td','',r.kind),c4,mk('td','',r.platform||''),mk('td','',r.name));return tr}));
+const __DATA = {patches: [{"id": "2026-01|19c", "month": "2026-01", "month_label": "Jan 2026", "db": "19c", "type": "CPU + Release Update", "patch": "RU 19.30", "description": "Quarterly Release Update 19.30 for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2026-01-20", "release_date_label": "20 Jan 2026", "basis": "Derived", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-01|26ai", "month": "2026-01", "month_label": "Jan 2026", "db": "26ai", "type": "CPU + Release Update", "patch": "RU 23.26.1", "description": "Quarterly Release Update 23.26.1 for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2026-01-20", "release_date_label": "20 Jan 2026", "basis": "Derived", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-02|19c", "month": "2026-02", "month_label": "Feb 2026", "db": "19c", "type": "None", "release_date": "", "release_date_label": "—", "patch": "—", "basis": "—", "description": "No Oracle Database security release this month (the monthly CSPU program only began on 28 May 2026).", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-02|26ai", "month": "2026-02", "month_label": "Feb 2026", "db": "26ai", "type": "None", "release_date": "", "release_date_label": "—", "patch": "—", "basis": "—", "description": "No Oracle Database security release this month (the monthly CSPU program only began on 28 May 2026).", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-03|19c", "month": "2026-03", "month_label": "Mar 2026", "db": "19c", "type": "None", "release_date": "", "release_date_label": "—", "patch": "—", "basis": "—", "description": "No Oracle Database security release this month (the monthly CSPU program only began on 28 May 2026).", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-03|26ai", "month": "2026-03", "month_label": "Mar 2026", "db": "26ai", "type": "None", "release_date": "", "release_date_label": "—", "patch": "—", "basis": "—", "description": "No Oracle Database security release this month (the monthly CSPU program only began on 28 May 2026).", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-04|19c", "month": "2026-04", "month_label": "Apr 2026", "db": "19c", "type": "CPU + Release Update", "patch": "RU 19.31", "description": "Quarterly Release Update 19.31 for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs. Availability of these RUs was reported as delayed around the CPU date.", "release_date": "2026-04-21", "release_date_label": "21 Apr 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-04|26ai", "month": "2026-04", "month_label": "Apr 2026", "db": "26ai", "type": "CPU + Release Update", "patch": "RU 23.26.2", "description": "Quarterly Release Update 23.26.2 for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs. Availability of these RUs was reported as delayed around the CPU date.", "release_date": "2026-04-21", "release_date_label": "21 Apr 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-05|19c", "month": "2026-05", "month_label": "May 2026", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-05-28", "release_date_label": "28 May 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-05|26ai", "month": "2026-05", "month_label": "May 2026", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-05-28", "release_date_label": "28 May 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-06|19c", "month": "2026-06", "month_label": "Jun 2026", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-06-16", "release_date_label": "16 Jun 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-06|26ai", "month": "2026-06", "month_label": "Jun 2026", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-06-16", "release_date_label": "16 Jun 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-07|19c", "month": "2026-07", "month_label": "Jul 2026", "db": "19c", "type": "CPU + Release Update", "patch": "RU 19.32", "description": "Quarterly Release Update 19.32 for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2026-07-21", "release_date_label": "21 Jul 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-07|26ai", "month": "2026-07", "month_label": "Jul 2026", "db": "26ai", "type": "CPU + Release Update", "patch": "RU 23.26.3", "description": "Quarterly Release Update 23.26.3 for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2026-07-21", "release_date_label": "21 Jul 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-08|19c", "month": "2026-08", "month_label": "Aug 2026", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-08-18", "release_date_label": "18 Aug 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-08|26ai", "month": "2026-08", "month_label": "Aug 2026", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-08-18", "release_date_label": "18 Aug 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-09|19c", "month": "2026-09", "month_label": "Sep 2026", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-09-15", "release_date_label": "15 Sep 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-09|26ai", "month": "2026-09", "month_label": "Sep 2026", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-09-15", "release_date_label": "15 Sep 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-10|19c", "month": "2026-10", "month_label": "Oct 2026", "db": "19c", "type": "CPU + Release Update", "patch": "RU 19.33", "description": "Quarterly Release Update 19.33 for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs. This CPU adds 14 new Database Server security patches.", "release_date": "2026-10-20", "release_date_label": "20 Oct 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-10|26ai", "month": "2026-10", "month_label": "Oct 2026", "db": "26ai", "type": "CPU + Release Update", "patch": "RU 23.26.4", "description": "Quarterly Release Update 23.26.4 for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs. This CPU adds 14 new Database Server security patches.", "release_date": "2026-10-20", "release_date_label": "20 Oct 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-11|19c", "month": "2026-11", "month_label": "Nov 2026", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-11-17", "release_date_label": "17 Nov 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-11|26ai", "month": "2026-11", "month_label": "Nov 2026", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-11-17", "release_date_label": "17 Nov 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-12|19c", "month": "2026-12", "month_label": "Dec 2026", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-12-15", "release_date_label": "15 Dec 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2026-12|26ai", "month": "2026-12", "month_label": "Dec 2026", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2026-12-15", "release_date_label": "15 Dec 2026", "basis": "Confirmed", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-01|19c", "month": "2027-01", "month_label": "Jan 2027", "db": "19c", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-01-19", "release_date_label": "19 Jan 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-01|26ai", "month": "2027-01", "month_label": "Jan 2027", "db": "26ai", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-01-19", "release_date_label": "19 Jan 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-02|19c", "month": "2027-02", "month_label": "Feb 2027", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-02-16", "release_date_label": "16 Feb 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-02|26ai", "month": "2027-02", "month_label": "Feb 2027", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-02-16", "release_date_label": "16 Feb 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-03|19c", "month": "2027-03", "month_label": "Mar 2027", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-03-16", "release_date_label": "16 Mar 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-03|26ai", "month": "2027-03", "month_label": "Mar 2027", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-03-16", "release_date_label": "16 Mar 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-04|19c", "month": "2027-04", "month_label": "Apr 2027", "db": "19c", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-04-20", "release_date_label": "20 Apr 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-04|26ai", "month": "2027-04", "month_label": "Apr 2027", "db": "26ai", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-04-20", "release_date_label": "20 Apr 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-05|19c", "month": "2027-05", "month_label": "May 2027", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-05-18", "release_date_label": "18 May 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-05|26ai", "month": "2027-05", "month_label": "May 2027", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-05-18", "release_date_label": "18 May 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-06|19c", "month": "2027-06", "month_label": "Jun 2027", "db": "19c", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-06-16", "release_date_label": "16 Jun 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-06|26ai", "month": "2027-06", "month_label": "Jun 2027", "db": "26ai", "type": "CSPU (monthly)", "patch": "CSPU", "description": "Monthly Critical Security Patch Update: targeted high-priority security fixes only, applied on top of the current Release Update. On Linux x86-64, Oracle also offers a Monthly Recommended Patch (MRP) for 19c/26ai; confirm the exact patch in My Oracle Support.", "release_date": "2027-06-16", "release_date_label": "16 Jun 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-07|19c", "month": "2027-07", "month_label": "Jul 2027", "db": "19c", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-07-20", "release_date_label": "20 Jul 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-07|26ai", "month": "2027-07", "month_label": "Jul 2027", "db": "26ai", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-07-20", "release_date_label": "20 Jul 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-10|19c", "month": "2027-10", "month_label": "Oct 2027", "db": "19c", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle Database 19c: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-10-19", "release_date_label": "19 Oct 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}, {"id": "2027-10|26ai", "month": "2027-10", "month_label": "Oct 2027", "db": "26ai", "type": "CPU + Release Update", "patch": "RU (number not yet published)", "description": "Quarterly Release Update (version not yet published) for Oracle AI Database 26ai: cumulative security fixes (Critical Patch Update) plus bug/regression fixes and new features; rolls up earlier monthly CSPUs.", "release_date": "2027-10-19", "release_date_label": "19 Oct 2027", "basis": "Scheduled", "checked_at": "16 Dec 2026, 18:40 UTC", "checked_iso": "2026-12-16T18:40:21Z"}], dlpatches: [{"id": "19c-2026-07-39222882", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "OJVM", "kind_order": 4, "patch_no": "39222882", "name": "OJVM Release Update 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-07-39329591", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "39329591", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-07-39342215", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39342215", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-07-39472050", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "39472050", "name": "Database Release Update 19.32 (July 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-07-39548190", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39548190", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-07-39640336", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39640336", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-07-6880880", "db": "19c", "month": "2026-07", "month_label": "Jul 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 19c (Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39222882", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "OJVM", "kind_order": 4, "patch_no": "39222882", "name": "OJVM Release Update 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39342215", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39342215", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39472050", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "39472050", "name": "Database Release Update 19.32 (July 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39548190", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39548190", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39640336", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39640336", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39791916", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "39791916", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-08-39834034", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "CSPU", "kind_order": 2, "patch_no": "39834034", "name": "Critical Security Patch Update, August 2026", "platform": "Confirm on patch page"}, {"id": "19c-2026-08-6880880", "db": "19c", "month": "2026-08", "month_label": "Aug 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 19c (Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39222882", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "OJVM", "kind_order": 4, "patch_no": "39222882", "name": "OJVM Release Update 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39342215", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39342215", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39472050", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "39472050", "name": "Database Release Update 19.32 (July 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39548190", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39548190", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39640336", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "39640336", "name": "One-off fix released with 19.32", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39791916", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "39791916", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-09-39971265", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "CSPU", "kind_order": 2, "patch_no": "39971265", "name": "Critical Security Patch Update, September 2026", "platform": "Confirm on patch page"}, {"id": "19c-2026-09-6880880", "db": "19c", "month": "2026-09", "month_label": "Sep 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 19c (Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-10-39803650", "db": "19c", "month": "2026-10", "month_label": "Oct 2026", "kind": "OJVM", "kind_order": 4, "patch_no": "39803650", "name": "OJVM Release Update 19.33", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-10-39915792", "db": "19c", "month": "2026-10", "month_label": "Oct 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "39915792", "name": "Database Release Update 19.33 (October 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-10-40154378", "db": "19c", "month": "2026-10", "month_label": "Oct 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "40154378", "name": "One-off fix released with 19.33", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-10-40192005", "db": "19c", "month": "2026-10", "month_label": "Oct 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "40192005", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-10-6880880", "db": "19c", "month": "2026-10", "month_label": "Oct 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 19c (Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-10-40007731", "db": "26ai", "month": "2026-10", "month_label": "Oct 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "40007731", "name": "Database Release Update 23.26.4 (October 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-10-40189504", "db": "26ai", "month": "2026-10", "month_label": "Oct 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "40189504", "name": "One-off fix released with 23.26.4", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-10-40192148", "db": "26ai", "month": "2026-10", "month_label": "Oct 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "40192148", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-10-6880880", "db": "26ai", "month": "2026-10", "month_label": "Oct 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 26ai (23.0.0.0.0, Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-11-40007731", "db": "26ai", "month": "2026-11", "month_label": "Nov 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "40007731", "name": "Database Release Update 23.26.4 (October 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-11-40189504", "db": "26ai", "month": "2026-11", "month_label": "Nov 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "40189504", "name": "One-off fix released with 23.26.4", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-11-40196142", "db": "26ai", "month": "2026-11", "month_label": "Nov 2026", "kind": "MRP (Linux)", "kind_order": 2, "patch_no": "40196142", "name": "Database MRP 23.26.4.0.0 (Nov 2026)", "platform": "Linux x86-64"}, {"id": "26ai-2026-11-40245307", "db": "26ai", "month": "2026-11", "month_label": "Nov 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "40245307", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-11-6880880", "db": "26ai", "month": "2026-11", "month_label": "Nov 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 26ai (23.0.0.0.0, Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-12-40007731", "db": "26ai", "month": "2026-12", "month_label": "Dec 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "40007731", "name": "Database Release Update 23.26.4 (October 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-12-40189504", "db": "26ai", "month": "2026-12", "month_label": "Dec 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "40189504", "name": "One-off fix released with 23.26.4", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-12-40245307", "db": "26ai", "month": "2026-12", "month_label": "Dec 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "40245307", "name": "JDK Bundle Patch", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "26ai-2026-12-40384919", "db": "26ai", "month": "2026-12", "month_label": "Dec 2026", "kind": "MRP (Linux)", "kind_order": 2, "patch_no": "40384919", "name": "Database MRP 23.26.4.0.0 (Dec 2026)", "platform": "Linux x86-64"}, {"id": "26ai-2026-12-6880880", "db": "26ai", "month": "2026-12", "month_label": "Dec 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 26ai (23.0.0.0.0, Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-12-39803650", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "OJVM", "kind_order": 4, "patch_no": "39803650", "name": "OJVM Release Update 19.33", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-12-39915792", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "39915792", "name": "Database Release Update 19.33 (October 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-12-40154378", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "40154378", "name": "One-off fix released with 19.33", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-12-40245331", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "40245331", "name": "JDK Bundle Patch (JDK 8u513)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-12-6880880", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 19c (Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-12-40384939", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "MRP (Linux)", "kind_order": 7, "patch_no": "40384939", "name": "Database MRP 19.33.0.0.261215 (includes CSPU fixes)", "platform": "Linux x86-64"}, {"id": "19c-2026-11-39803650", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "OJVM", "kind_order": 4, "patch_no": "39803650", "name": "OJVM Release Update 19.33", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-11-39915792", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "Database Release Update", "kind_order": 3, "patch_no": "39915792", "name": "Database Release Update 19.33 (October 2026)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-11-40154378", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "Interim patch", "kind_order": 6, "patch_no": "40154378", "name": "One-off fix released with 19.33", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-11-40245331", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "JDK Bundle", "kind_order": 5, "patch_no": "40245331", "name": "JDK Bundle Patch (JDK 8u513)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-11-6880880", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "OPatch", "kind_order": 1, "patch_no": "6880880", "name": "OPatch for 19c (Linux x86-64)", "platform": "Linux or Windows x86-64 (choose on download page)"}, {"id": "19c-2026-11-40245657", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "CSPU (Windows)", "kind_order": 2, "patch_no": "40245657", "name": "Database CSPU 19.33.0.0.261117 (November 2026)", "platform": "Windows x86-64 (with OJVM)"}, {"id": "19c-2026-11-40196156", "db": "19c", "month": "2026-11", "month_label": "Nov 2026", "kind": "MRP (Linux)", "kind_order": 7, "patch_no": "40196156", "name": "Database MRP 19.33.0.0.261117 (includes CSPU fixes)", "platform": "Linux x86-64"}, {"id": "19c-2026-12-40375216", "db": "19c", "month": "2026-12", "month_label": "Dec 2026", "kind": "CSPU (Windows)", "kind_order": 2, "patch_no": "40375216", "name": "Database CSPU 19.33.0.0.261215 (December 2026)", "platform": "Windows x86-64 (with OJVM)"}]};
+const __calcs = {}, __draws = {}, __params = {}, __onData = [];
+const dash = {
+  calc(name, o){ __calcs[name] = o; },
+  data(id){
+    if (__calcs[id]) { try { return {status:'ok', data: __calcs[id].fn(...__calcs[id].inputs.map((i)=>__DATA[i]))}; } catch(e){ return {status:'error', data:[]}; } }
+    return __DATA[id] ? {status:'ok', data: __DATA[id]} : {status:'error', data: []};
+  },
+  params(){ return Object.assign({}, __params); },
+  setParams(p){ Object.assign(__params, p); __onData.forEach((f)=>f()); Object.keys(__draws).forEach((n)=>dash.draw(n)); },
+  onData(f){ __onData.push(f); f(); },
+  draw(name, fn){
+    if (fn) __draws[name] = fn;
+    const f = __draws[name]; if (!f) return;
+    document.querySelectorAll('[data-draw="'+name+'"]').forEach((el)=>f(el));
+  }
+};
+const claude = { use: async () => null };
+</script>
+<script>
+const todayStr = () => new Date().toISOString().slice(0, 10);
+dash.calc('summary', {
+  inputs: ['patches'],
+  title: 'Release summary',
+  description: 'Latest released Release Update per database, the next scheduled release and releases so far this year, worked out from the patch calendar and today’s date.',
+  fn: (patches) => {
+    const t = new Date().toISOString().slice(0, 10);
+    const rel = patches.filter((r) => r.release_date && r.release_date <= t);
+    const ru = (db) => { const x = rel.filter((r) => r.db === db && r.type === 'CPU + Release Update' && /^RU \d/.test(r.patch)).pop(); return x ? x.patch.replace('RU ', '') : '—'; };
+    const upcoming = patches.filter((r) => r.release_date && r.release_date > t).map((r) => r.release_date).sort();
+    const nr = upcoming.length ? patches.find((r) => r.release_date === upcoming[0]) : null;
+    const year = rel.filter((r) => r.release_date.slice(0, 4) === t.slice(0, 4)).map((r) => r.release_date);
+    return [{ latest_19c: ru('19c'), latest_26ai: ru('26ai'), next_date: nr ? nr.release_date_label : 'TBA', next_type: nr ? nr.type : '', released_ytd: new Set(year).size, data_checked: patches.length ? patches[0].checked_at : '', data_checked_iso: patches.length ? patches[0].checked_iso : '' }];
+  }
+});
+const yearSel = document.querySelector('.op-year');
+const dbBtns = document.querySelectorAll('.op-seg button');
+yearSel.addEventListener('change', () => dash.setParams({ year: yearSel.value }));
+dbBtns.forEach((b) => b.addEventListener('click', () => dash.setParams({ db: b.dataset.db })));
+dash.onData(() => {
+  const p = dash.params();
+  yearSel.value = p.year || '2026';
+  dbBtns.forEach((b) => { const on = b.dataset.db === (p.db || 'all'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+});
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const stateOf = (r, t) => (r && r.release_date ? (r.release_date <= t ? 'released' : 'pending') : (r ? 'none' : 'pending'));
+const chipText = { released: 'Released', pending: 'Not yet released', none: 'No release' };
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const MOS_DOC = 'https://support.oracle.com/';
+const MON3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const patchUrl = (r) => 'https://www.oracle.com/security-alerts/' + (r.type === 'CPU + Release Update' ? 'cpu' : 'cspu') + MON3[+r.month.slice(5) - 1] + r.month.slice(0, 4) + '.html';
+const MOS_DOCS = { '2026-11': 'CPU431', '2026-12': 'CPU465' };
+const docUrl = (id) => 'https://support.oracle.com/support/?anchorId=&documentId=' + id + '&page=sptemplate&sptemplate=km-article';
+const extLink = (txt, href, title) => { const a = mk('a', 'op-plink', txt); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; if (title) a.title = title; return a; };
+const patchLink = (r) => { const a = mk('a', 'op-plink', r.patch); a.href = patchUrl(r); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Opens the Oracle advisory for this release'; return a; };
+const sumVal = (field) => { const s = dash.data('summary'); return s.status === 'ok' && s.data[0] ? String(s.data[0][field]) : null; };
+[['k19', 'latest_19c'], ['k26', 'latest_26ai'], ['knext', 'next_date'], ['kytd', 'released_ytd']].forEach(([name, field]) => {
+  dash.draw(name, (el) => { const v = sumVal(field); el.textContent = v == null ? '—' : v; });
+});
+const LOADED = new Date();
+dash.draw('live', (el) => {
+  const s = dash.data('summary');
+  const when = LOADED.toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+  const checked = s.status === 'ok' && s.data[0] && s.data[0].data_checked ? s.data[0].data_checked : 'unknown';
+  el.textContent = 'Page refreshed: ' + when + ' · Release status calculated live for this date · Oracle release data last checked: ' + checked;
+});
+const ago = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' min'; const hr = Math.round(m / 60); if (hr < 48) return hr + ' hours'; return Math.round(hr / 24) + ' days'; };
+dash.draw('freshmsg', (el) => {
+  const box = el.closest('.op-fresh');
+  const s = dash.data('summary');
+  const iso = s.status === 'ok' && s.data[0] ? s.data[0].data_checked_iso : '';
+  const t = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(t)) { box.classList.add('op-stale'); el.textContent = 'Data check time unknown. To update, ask Claude: “refresh the Oracle patch tracker”.'; return; }
+  const age = Date.now() - t;
+  const stale = age > 48 * 3600 * 1000;
+  box.classList.toggle('op-stale', stale);
+  el.textContent = stale
+    ? 'Data may be out of date: Oracle was last checked ' + ago(age) + ' ago. To update, ask Claude: “refresh the Oracle patch tracker”.'
+    : 'Oracle release data was last checked ' + ago(age) + ' ago (by Claude, not at page load).';
+});
+document.querySelector('.op-refresh').addEventListener('click', () => { location.reload(); });
+dash.draw('takeaway', (el) => {
+  const s = dash.data('summary');
+  if (s.status !== 'ok' || !s.data[0]) { el.textContent = '—'; return; }
+  const r = s.data[0];
+  el.textContent = '19c is at Release Update ' + r.latest_19c + ' and 26ai at ' + r.latest_26ai + '. Next Oracle release: ' + (r.next_type || 'to be announced') + ' on ' + r.next_date + '.';
+});
+dash.draw('tiles', (el) => {
+  const g = dash.data('patches');
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  const p = dash.params();
+  const year = String(p.year || '2026');
+  const sel = p.db || 'all';
+  const t = todayStr();
+  const dbs = sel === 'all' ? ['19c', '26ai'] : [sel];
+  const cards = dbs.map((db) => {
+    const card = mk('div', 'op-dbcard op-db' + (db === '19c' ? '19' : '26'));
+    card.appendChild(mk('h3', '', db === '19c' ? 'Oracle Database 19c' : 'Oracle AI Database 26ai'));
+    const grid = mk('div', 'op-grid');
+    for (let i = 0; i < 12; i++) {
+      const mm = String(i + 1).padStart(2, '0');
+      const r = g.data.find((x) => x.month === year + '-' + mm && x.db === db);
+      let st = stateOf(r, t);
+      if (!r) st = (year + '-' + mm + '-31') < t ? 'none' : 'pending';
+      const tile = mk('div', 'op-tile op-' + st);
+      tile.appendChild(mk('b', '', MON[i] + ' ' + year));
+      tile.appendChild(mk('span', 'op-chip op-' + st, chipText[st]));
+      if (r && r.release_date) {
+        if (st === 'released') { const w = mk('span', 'op-patch'); w.appendChild(patchLink(r)); tile.appendChild(w); const did = MOS_DOCS[r.month]; if (did) { const d = mk('span', ''); d.appendChild(extLink('Patch document ' + did, docUrl(did), 'Opens the My Oracle Support patch availability document (sign-in required)')); tile.appendChild(d); } } else { tile.appendChild(mk('span', 'op-patch', r.type)); const d = mk('span', ''); d.appendChild(extLink('Advisory page', patchUrl(r), 'Oracle publishes this page on the release date; before then it shows a page-not-found message')); tile.appendChild(d); }
+        tile.appendChild(mk('span', '', (st === 'released' ? 'Released ' : 'Due ') + r.release_date_label));
+      } else if (!r && st === 'pending') {
+        tile.appendChild(mk('span', '', 'Date not announced'));
+      }
+      grid.appendChild(tile);
+    }
+    card.appendChild(grid);
+    return card;
+  });
+  el.replaceChildren(...cards);
+});
+// ---- Owner paste box: read a Patch Availability Document, preview, save for everyone ----
+const PB_OWNER = 'u_XcSfu9X0thcL0f8CO6SgNg';
+const PB_PATH = 'data/patchboard';
+const pb = { online: null, saved: [], docs: {}, notes: {}, parsed: null, msg: '', busy: false, db: null };
+const mergeDl = (base) => {
+  const ids = new Set(pb.saved.map((r) => r.id));
+  return (base || []).filter((r) => !ids.has(r.id)).concat(pb.saved);
+};
+const pbRedraw = () => { ['dlmonths', 'dlinfo', 'dlrows', 'dlpending', 'tiles', 'pbpreview', 'pbstatus'].forEach((n) => { try { dash.draw(n); } catch (e) {} }); };
+function parseMos(text) {
+  const MON = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  const out = { month: '', month_label: '', docTitle: '', rows: [], warnings: [] };
+  const t = String(text || '').replace(/\r/g, '');
+  const m = t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d\d)\b/i);
+  if (m) {
+    const mi = MON.indexOf(m[1].toLowerCase()) + 1;
+    out.month = m[2] + '-' + String(mi).padStart(2, '0');
+    out.month_label = m[1][0].toUpperCase() + m[1].slice(1, 3).toLowerCase() + ' ' + m[2];
+  } else out.warnings.push('Could not find the month and year in the text.');
+  const lines = t.split('\n');
+  let sec = '';
+  const seen = {};
+  const nums = (s) => Array.from(s.matchAll(/Patch\s+(\d{7,8})/gi)).map((x) => x[1]);
+  const add = (db, kind, order, no, name, check) => {
+    const key = db + '|' + kind + '|' + no;
+    if (seen[key]) return; seen[key] = 1;
+    out.rows.push({ db, kind, kind_order: order, patch_no: no, name, check: check || '' });
+  };
+  const cnt = {};
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    const h = ln.match(/^\s*2\.1\.\d\s+Oracle\s+(.*)$/);
+    if (h) { sec = /26ai|23ai/i.test(h[1]) ? '26ai' : /19c/i.test(h[1]) ? '19c' : 'other'; continue; }
+    if (/^\s*2\.[2-9]\s/.test(ln) || /^\s*3\s+Sources/.test(ln)) { sec = ''; continue; }
+    if (!sec || sec === 'other') continue;
+    const nx = lines.slice(i, i + 3).join(' ');
+    let mm = ln.match(/^\s*(?:Oracle Database Server home\s+)?(DATABASE|Database)\s+(MRP|CSPU)\s+([0-9][0-9.]*)/);
+    if (mm && nums(ln + ' ' + (lines[i + 1] || '').slice(0, 80)).length) {
+      const kind = mm[2], ver = mm[3];
+      const no = nums(ln)[0] || nums(lines[i + 1] || '')[0];
+      const ck = sec + '|' + kind;
+      cnt[ck] = (cnt[ck] || 0) + 1;
+      const latest = !cnt[ck + 'v'] ? (cnt[ck + 'v'] = ver) : cnt[ck + 'v'];
+      if (ver !== latest) continue;
+      const first = cnt[ck + 'n'] = (cnt[ck + 'n'] || 0) + 1;
+      const nm = 'Database ' + kind + ' ' + ver + (kind === 'MRP' ? ' (Linux x86-64, includes CSPU fixes)' : '');
+      const nl = lines.slice(i + 1, i + 3).find((x) => x.trim()) || '';
+      const plat = (nl.trim().match(/^\(([^)]*(Windows|Solaris|AIX|zLinux|ARM)[^)]*)\)/i) || [])[1];
+      add(sec, kind === 'MRP' ? 'MRP (Linux)' : 'CSPU', kind === 'MRP' ? 7 : 2, no, nm,
+        plat ? 'Listed for ' + plat + ': check this is your platform before downloading.' : first > 1 ? 'Second ' + kind + ' for the same version: check the platform on the patch page (often Windows or another non-Linux platform).' : '');
+      continue;
+    }
+    if (/^\s*(GI\b|\[Patch)/i.test(ln) && !/JDK/i.test(ln)) continue;
+    if (/JDK/i.test(ln) && !/^\s*2\./.test(ln)) {
+      const n = nums(nx)[0];
+      if (n) add(sec, 'JDK Bundle', 5, n, 'JDK Bundle Patch');
+    } else if (/OJVM/i.test(ln) && !/with OJVM/i.test(ln) && nums(ln).length) {
+      const n = nums(ln)[0]; if (n && sec === '19c') add(sec, 'OJVM', 4, n, 'OJVM patch');
+    } else if (/Release Update/i.test(ln) && /Patch\s+\d/.test(nx) && !/Terminology/i.test(ln)) {
+      const n = nums(nx)[0]; if (n) add(sec, 'Database Release Update', 3, n, 'Database Release Update');
+    }
+  }
+  if (out.month) {
+    ['19c', '26ai'].forEach((db) => { if (out.rows.some((r) => r.db === db)) add(db, 'OPatch', 1, '6880880', 'OPatch (always patch 6880880)'); });
+  }
+  if (!out.rows.length) out.warnings.push('No patch numbers were recognised. The document layout may have changed: paste it in chat instead.');
+  out.rows.forEach((r) => { const w = /Listed for (.*?):/.exec(r.check); r.platform = r.kind === 'MRP (Linux)' ? 'Linux x86-64' : r.kind === 'CSPU' ? (w ? w[1] : 'Other platform') : 'Linux or Windows x86-64 (choose on download page)'; });
+  out.rows.forEach((r) => { if (r.kind === 'CSPU' && /Windows/i.test(r.platform)) r.kind = 'CSPU (Windows)'; });
+  out.rows = out.rows.filter((r) => r.platform !== 'Other platform' && !/Solaris|AIX|zLinux|ARM/i.test(r.platform));
+  out.rows.forEach((r) => { r.id = r.db + '-' + out.month + '-' + r.patch_no; r.month = out.month; r.month_label = out.month_label; });
+  out.rows.sort((a, b) => a.db < b.db ? -1 : a.db > b.db ? 1 : a.kind_order - b.kind_order);
+  return out;
 }
-const cb=document.getElementById('copybtn');
-cb.onclick=async()=>{const t=curRows.map(r=>r.db+' '+r.kind+' '+r.patch_no+' ('+(r.platform||'')+')').join('\n');try{await navigator.clipboard.writeText(t);cb.textContent='Copied'}catch(e){cb.textContent='Copy blocked: select the table instead'}setTimeout(()=>{cb.textContent='Copy patch numbers'},2000)};
-draw();
-</script></body></html>
+const pbSnap = (s) => { if (!s) return {}; const d = typeof s.data === 'function' ? s.data() : s; return d || {}; };
+const pbApply = (d) => {
+  pb.saved = Array.isArray(d.rows) ? d.rows.filter((r) => r && r.id && r.month && r.patch_no) : [];
+  pb.docs = d.docs && typeof d.docs === 'object' ? d.docs : {};
+  pb.notes = d.notes && typeof d.notes === 'object' ? d.notes : {};
+  Object.keys(pb.docs).forEach((k) => { if (/^CPU\d+$/.test(pb.docs[k])) MOS_DOCS[k] = pb.docs[k]; });
+};
+(async () => {
+  try {
+    const db = await claude.use('db');
+    if (!db) return;
+    pb.db = db;
+    try { pbApply(pbSnap(await db.doc(PB_PATH).get())); pbRedraw(); } catch (e) {}
+    const user = await claude.use('user');
+    const id = user ? await user.id() : '';
+    try {
+      const room = await claude.use('room');
+      if (room) {
+        if (id) room.presence({ id });
+        room.onPeers(async (peers) => {
+          if (id !== PB_OWNER) return;
+          const arr = Array.isArray(peers) ? peers : Object.values(peers || {});
+          const ids = Array.from(new Set(arr.map((p) => { const s = (p && (p.state || p.presence)) || p || {}; return s.id; }).filter(Boolean)));
+          let names = ids.map(() => 'Someone');
+          try { const ps = await user.profiles(ids); names = ids.map((i) => (ps && ps[i] && ps[i].name) || 'Someone'); } catch (e) {}
+          pb.online = names;
+          try { dash.draw('pbonline'); } catch (e) {}
+        });
+      }
+    } catch (e) {}
+    if (id === PB_OWNER) {
+      const box = document.getElementById('pbbox');
+      if (box) box.hidden = false;
+      const ta = document.getElementById('pbtext');
+      const docin = document.getElementById('pbdoc');
+      document.getElementById('pbpreviewbtn').addEventListener('click', () => {
+        const r = parseMos(ta.value);
+        const m = ta.value.match(/\bCPU\d{3,}\b/);
+        r.docId = (docin.value.trim().toUpperCase().match(/^CPU\d+$/) || m || [''])[0];
+        pb.parsed = r;
+        pb.msg = r.rows.length ? 'Check the rows below, then press Save. Nothing changes until you save.' : 'Nothing was recognised.';
+        pbRedraw();
+      });
+      document.getElementById('pbclear').addEventListener('click', () => { ta.value = ''; docin.value = ''; pb.parsed = null; pb.msg = ''; pbRedraw(); });
+      document.getElementById('pbsave').addEventListener('click', async () => {
+        const r = pb.parsed;
+        if (!r || !r.rows.length || !r.month || pb.busy) return;
+        pb.busy = true; pb.msg = 'Saving…'; pbRedraw();
+        try {
+          const dbs = new Set(r.rows.map((x) => x.db));
+          const keep = pb.saved.filter((x) => !(x.month === r.month && dbs.has(x.db)));
+          const rows = keep.concat(r.rows.map((x) => ({ id: x.id, db: x.db, month: x.month, month_label: x.month_label, kind: x.kind, kind_order: x.kind_order, patch_no: x.patch_no, platform: x.platform, name: x.name + (x.check ? ' (check before download)' : '') })));
+          const docs = Object.assign({}, pb.docs);
+          if (r.docId) docs[r.month] = r.docId;
+          const notes = Object.assign({}, pb.notes);
+          const nt = document.getElementById('pbnote').value.trim().slice(0, 400);
+          if (nt) notes[r.month] = nt;
+          await pb.db.doc(PB_PATH).set({ rows, docs, notes, updated: new Date().toISOString() });
+          pbApply({ rows, docs, notes });
+          document.getElementById('pbnote').value = '';
+          pb.msg = 'Saved. Everyone who opens the board now sees ' + r.month_label + '.';
+          pb.parsed = null; ta.value = ''; docin.value = '';
+        } catch (e) { pb.msg = 'Could not save: ' + (e && e.message ? e.message : 'not allowed'); }
+        pb.busy = false; pbRedraw();
+      });
+    }
+  } catch (e) {}
+})();
+dash.draw('pbstatus', (el) => { el.textContent = pb.msg; });
+dash.draw('pbonline', (el) => {
+  const n = pb.online;
+  el.textContent = !n ? '' : n.length ? 'Online now (' + n.length + '): ' + n.join(', ') : 'Nobody is online right now.';
+});
+dash.draw('pbpreview', (el) => {
+  const r = pb.parsed;
+  const sv = document.getElementById('pbsave');
+  if (sv) sv.disabled = !(r && r.rows.length && r.month);
+  if (!r) { el.replaceChildren(); return; }
+  const kids = [];
+  r.warnings.forEach((w) => kids.push(mk('p', 'op-note', w)));
+  if (r.rows.length) {
+    kids.push(mk('p', 'op-note', 'Month: ' + (r.month_label || 'unknown') + (r.docId ? ' · Document ' + r.docId : '') + ' · ' + r.rows.length + ' patch rows'));
+    const tbl = mk('table', 'op-table');
+    const hd = document.createElement('tr');
+    ['Database', 'Patch', 'Patch number', 'Platform', 'What it is', 'Note'].forEach((h) => hd.appendChild(mk('th', '', h)));
+    const th = document.createElement('thead'); th.appendChild(hd); tbl.appendChild(th);
+    const tb = document.createElement('tbody');
+    r.rows.forEach((x) => {
+      const tr = document.createElement('tr');
+      [x.db, x.kind, x.patch_no, x.platform, x.name, x.check ? 'Check before download: ' + x.check : ''].forEach((c) => tr.appendChild(mk('td', '', c)));
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    const wrap = mk('div', 'op-tablebox'); wrap.appendChild(tbl); kids.push(wrap);
+  }
+  el.replaceChildren(...kids);
+});
+let dlSel = '';
+const dlMonths = () => {
+  const g = dash.data('dlpatches');
+  if (g.status !== 'ok') return [];
+  const p = dash.params();
+  const year = String(p.year || '2026');
+  const sel = p.db || 'all';
+  const m = new Map();
+  mergeDl(g.data).filter((r) => r.month.slice(0, 4) === year && (sel === 'all' || r.db === sel)).forEach((r) => m.set(r.month, r.month_label));
+  return Array.from(m).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+};
+const dlCur = (ms) => (ms.some((x) => x[0] === dlSel) ? dlSel : ms[0] ? ms[0][0] : '');
+dash.draw('dlmonths', (el) => {
+  const ms = dlMonths();
+  const cur = dlCur(ms);
+  el.replaceChildren(...ms.map(([k, l]) => {
+    const b = mk('button', 'op-mbtn' + (k === cur ? ' op-mon' : ''), l);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', k === cur ? 'true' : 'false');
+    b.addEventListener('click', () => { dlSel = k; dash.draw('dlmonths'); dash.draw('dlinfo'); dash.draw('dlrows'); });
+    return b;
+  }));
+});
+const MONTH_NOTES = { '2026-12': 'Fixes CVE-2026-127506 (Oracle Text, rated 9.9). It affects 19c up to 19.33, so a 19.33 database still needs the December MRP (Linux) or CSPU (Windows).' };
+dash.draw('dlinfo', (el) => {
+  const ms = dlMonths();
+  const cur = dlCur(ms);
+  const g = dash.data('dlpatches');
+  if (!cur || g.status !== 'ok') { el.replaceChildren(); return; }
+  const sel = dash.params().db || 'all';
+  const rows = mergeDl(g.data).filter((r) => r.month === cur && (sel === 'all' || r.db === sel));
+  const vers = [];
+  ['19c', '26ai'].forEach((db) => {
+    const rs = rows.filter((r) => r.db === db);
+    const m = rs.find((r) => /^MRP/.test(r.kind)) || rs.find((r) => r.kind === 'Database Release Update');
+    const v = m ? (/(?:MRP|Release Update) ([0-9][0-9.]*)/.exec(m.name) || [])[1] : '';
+    if (v) vers.push(db + ' ' + v);
+  });
+  const kids = [];
+  if (vers.length) kids.push(mk('p', 'op-note', 'Version after patching: ' + vers.join(' · ')));
+  const note = pb.notes[cur] || MONTH_NOTES[cur];
+  if (note) kids.push(mk('p', 'op-note', 'Why patch this month: ' + note));
+  const b = mk('button', 'op-mbtn', 'Copy patch numbers');
+  b.type = 'button';
+  b.addEventListener('click', async () => {
+    const txt = rows.slice().sort((x, y) => (x.db < y.db ? -1 : x.db > y.db ? 1 : x.kind_order - y.kind_order)).map((r) => r.db + ' ' + r.kind + ' ' + r.patch_no + ' (' + (r.platform || '') + ')').join('\n');
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Copy blocked: select the table instead'; }
+  });
+  kids.push(b);
+  el.replaceChildren(...kids);
+});
+dash.draw('dlrows', (tb) => {
+  const g0 = dash.data('dlpatches');
+  if (g0.status !== 'ok') { tb.replaceChildren(); return; }
+  const g = { data: mergeDl(g0.data) };
+  const p = dash.params();
+  const year = String(p.year || '2026');
+  const sel = p.db || 'all';
+  const cur = dlCur(dlMonths());
+  const rows = g.data.filter((r) => r.month.slice(0, 4) === year && (sel === 'all' || r.db === sel) && r.month === cur)
+    .sort((a, b) => (a.month < b.month ? 1 : a.month > b.month ? -1 : a.db < b.db ? -1 : a.db > b.db ? 1 : a.kind_order - b.kind_order));
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.id;
+    [r.month_label, r.db, r.kind, r.patch_no, r.platform || 'Linux or Windows x86-64 (choose on download page)', r.name].forEach((c, i) => {
+      const td = document.createElement('td');
+      if (i === 1) td.appendChild(mk('span', 'op-dbchip op-db' + (c === '19c' ? '19' : '26'), c));
+      else if (i === 3) {
+        const a = mk('a', 'op-plink', c);
+        a.href = 'https://updates.oracle.com/download/' + encodeURIComponent(c) + '.html';
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.title = 'Opens the download page for this patch. Oracle asks you to sign in first.';
+        td.appendChild(a);
+      } else td.textContent = c;
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+});
+const pendKinds = (r) => {
+  const ru = r.type === 'CPU + Release Update';
+  if (r.db === '19c') return ru ? ['Database Release Update', 'OJVM', 'JDK Bundle', 'one-off fixes'] : ['CSPU', 'latest Release Update, OJVM and JDK Bundle if not applied yet', 'one-off fixes'];
+  return ru ? ['Database Release Update', 'JDK Bundle', 'one-off fixes'] : ['CSPU', 'latest Release Update and JDK Bundle if not applied yet', 'one-off fixes'];
+};
+dash.draw('dlpending', (tb) => {
+  const a = dash.data('patches');
+  const b = dash.data('dlpatches');
+  if (a.status !== 'ok' || b.status !== 'ok') { tb.replaceChildren(); return; }
+  const p = dash.params();
+  const year = String(p.year || '2026');
+  const sel = p.db || 'all';
+  const t = todayStr();
+  const have = new Set(mergeDl(b.data).map((x) => x.db + '|' + x.month));
+  const rows = a.data.filter((r) => r.month.slice(0, 4) === year && (sel === 'all' || r.db === sel) && r.release_date && r.release_date <= t && !have.has(r.db + '|' + r.month))
+    .sort((x, y) => (x.month < y.month ? 1 : x.month > y.month ? -1 : x.db < y.db ? -1 : 1));
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    const c1 = mk('td', '', r.month_label + ' · ' + (r.type === 'CPU + Release Update' ? 'Release Update' : 'CSPU'));
+    const c2 = document.createElement('td'); c2.appendChild(mk('span', 'op-dbchip op-db' + (r.db === '19c' ? '19' : '26'), r.db));
+    const c3 = document.createElement('td');
+    const op = mk('a', 'op-plink', '6880880');
+    op.href = 'https://updates.oracle.com/download/6880880.html'; op.target = '_blank'; op.rel = 'noopener noreferrer';
+    c3.appendChild(document.createTextNode('OPatch '));
+    c3.appendChild(op);
+    c3.appendChild(document.createTextNode(' · ' + pendKinds(r).join(' · ')));
+    const c4 = document.createElement('td');
+    const ru = r.type === 'CPU + Release Update';
+    const l4 = mk('a', 'op-plink', ru ? 'Patch reference (Doc 2118136.2)' : 'Oracle advisory');
+    l4.href = ru ? 'https://support.oracle.com/rs?type=doc&id=2118136.2' : patchUrl(r);
+    l4.target = '_blank'; l4.rel = 'noopener noreferrer';
+    c4.appendChild(l4);
+    tr.append(c1, c2, c3, c4);
+    return tr;
+  }));
+});
+dash.draw('rows', (tb) => {
+  const g = dash.data('patches');
+  if (g.status !== 'ok') { tb.replaceChildren(); return; }
+  const p = dash.params();
+  const year = String(p.year || '2026');
+  const sel = p.db || 'all';
+  const t = todayStr();
+  const rows = g.data.filter((r) => r.month.slice(0, 4) === year && (sel === 'all' || r.db === sel));
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.id;
+    const st = stateOf(r, t);
+    const cells = [r.month_label, r.db, r.type, r.release_date_label, null, r.patch, r.basis, r.description];
+    cells.forEach((c) => {
+      const td = document.createElement('td');
+      if (c === null) td.appendChild(mk('span', 'op-chip op-' + st, chipText[st]));
+      else if (c === r.db) td.appendChild(mk('span', 'op-dbchip op-db' + (c === '19c' ? '19' : '26'), c));
+      else if (c === r.patch && st === 'released') td.appendChild(patchLink(r));
+      else td.textContent = c;
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+});
+
+dash.draw('freshmsg', (el) => {
+  const s = dash.data('summary');
+  const c = s.status === 'ok' && s.data[0] ? s.data[0].data_checked : '';
+  el.textContent = 'Oracle release data last checked: ' + (c || 'unknown') + '. Release status (released / not yet released) is worked out from today\u2019s date each time you open this page.';
+});
+document.querySelector('.op-refresh').title = 'Reload this page';
+</script>
+
+</div></body></html>
