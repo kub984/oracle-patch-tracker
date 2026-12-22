@@ -130,6 +130,35 @@ html,body{margin:0;background:#f4f5f8}
 .op-tablebox{max-height:none!important;overflow:visible!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+.op-tabs{display:flex;gap:.5rem;flex-wrap:wrap}
+.op-tabs input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.op-tabs label{font-weight:600;font-size:.9rem;cursor:pointer;border:1px solid var(--crimson);background:#fff;color:var(--crimson);border-radius:999px;padding:.5rem 1.3rem;transition:transform .15s,box-shadow .15s}
+.op-tabs label:hover{transform:scale(1.1);box-shadow:0 6px 14px rgba(165,28,48,.25)}
+.op-tabs input:checked + label{background:var(--crimson);color:#fff}
+.op-tabs input:focus-visible + label{outline:2px solid var(--indigo);outline-offset:2px}
+.op-page:has(#optab2:checked) > :not(.op-hero):not(.op-tabs):not(.op-status):not(.op-credit){display:none}
+.op-page:not(:has(#optab2:checked)) > .op-status{display:none}
+.ps-k5{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem}
+.ps-k{border-radius:1rem;padding:1rem 1.2rem;border:1px solid var(--color-border-line);border-top:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);transition:transform .18s,box-shadow .18s}
+.ps-k:hover{transform:scale(1.07);box-shadow:0 14px 28px rgba(60,20,40,.22);position:relative;z-index:5}
+.ps-k small{font-weight:600}.ps-k b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:2rem;color:var(--c);margin:.3rem 0}.ps-k em{font-style:normal;font-size:.78rem;color:var(--color-fg-muted)}
+.ps-bar{height:.9rem;border-radius:999px;background:#e5e7ee;overflow:hidden;display:flex;margin:.8rem 0}.ps-bar i{display:block;height:100%}
+.ps-flt{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+.ps-flt button,.ps-flt select{font:inherit;font-size:.85rem;border:1px solid #6a5acd;background:#fff;color:#4b3fb0;border-radius:999px;padding:.3rem .9rem;cursor:pointer;transition:transform .15s}
+.ps-flt button:hover{transform:scale(1.12)}.ps-flt button.on{background:#6a5acd;color:#fff}
+.ps-flt input{font:inherit;font-size:.85rem;padding:.3rem .9rem;border:1px solid var(--color-border-line);border-radius:999px}
+.ps-box{overflow:auto;border-radius:.9rem;border:1px solid var(--color-border-line)}
+.ps-tbl{width:100%;border-collapse:collapse;font-size:.84rem;min-width:72rem}
+.ps-tbl th{background:var(--crimson);color:#fff;text-align:left;padding:.6rem .7rem;white-space:nowrap}
+.ps-tbl th.cur{background:#6b0f1f}.ps-tbl td.cur{background:rgba(165,28,48,.07)}
+.ps-tbl td{padding:.55rem .7rem;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.ps-tbl tr:nth-child(even){background:rgba(165,28,48,.04)}.ps-tbl tbody tr:hover{background:rgba(165,28,48,.1)}
+.ps-tbl td.ps-job,.ps-tbl td.ps-tpl,.ps-tbl td.ps-db{font-family:inherit;font-size:.84rem;font-weight:400}
+.ps-tbl td.ps-job,.ps-tbl td.ps-tpl{word-break:break-all;max-width:16rem}.ps-tbl td.ps-db{white-space:nowrap}
+.ps-chip{display:inline-block;padding:.1rem .7rem;border-radius:999px;color:#fff;font-weight:600;font-size:.76rem;min-width:4.6rem;text-align:center}
+.ps-chip.applied{background:#1f9a8a}.ps-chip.pending{background:#f08c00}.ps-chip.scheduled{background:#e6b800;color:#3a2f00}.ps-chip.na{background:#b00020}.ps-chip.blank{background:#eef0f5;color:#8a93a6;font-weight:500}
+@media print{.op-tabs{display:none!important}}
 </style>
 <div class="op-page">
 <header class="op-hero">
@@ -145,6 +174,7 @@ html,body{margin:0;background:#f4f5f8}
 <div class="op-seg" role="group" aria-label="Database"><button type="button" data-db="all">Both</button><button type="button" data-db="19c">19c</button><button type="button" data-db="26ai">26ai</button></div>
 </div>
 </header>
+<nav class="op-tabs"><input type="radio" name="optab" id="optab1" checked><label for="optab1">Patch releases</label><input type="radio" name="optab" id="optab2"><label for="optab2">Patch status by DB (Applied / Pending / NA)</label></nav>
 <div class="op-fresh">
 <span class="op-fresh-msg" data-draw="freshmsg" data-source="summary">—</span>
 <div class="op-btns"><button type="button" class="op-refresh" title="Reloads this page to pick up the newest saved data. It cannot contact Oracle; to re-check Oracle, ask Claude.">Reload latest saved data</button><button type="button" class="op-print">Print / Save as PDF</button><span class="op-printhint" data-draw="printhint" data-source="patches"></span></div>
@@ -235,6 +265,7 @@ html,body{margin:0;background:#f4f5f8}
 </table>
 </div>
 </section>
+<section class="op-card op-status" data-draw="statuspanel" data-source="patches"></section>
 <footer class="op-credit">Developed By :- Kunal Bhatt</footer>
 </div>
 
@@ -321,6 +352,64 @@ dash.draw('freshmsg', (el) => {
 });
 document.querySelector('.op-refresh').addEventListener('click', () => { location.reload(); });
 let printTried = false;
+const PS_MONTHS = ['July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PS_JOB = 'admints-dev-standard-admdev-psu-release-db';
+const PS_TPL = 'tag_Ansible_PSU_admdev:&tag_environment_Development';
+const PS_DB = [
+  ['ADMDEV', ['Applied','Applied','Applied','Applied','','Applied']], ['ADMTST', ['Applied','Applied','Applied','Applied','','Applied']],
+  ['ADMSTG', ['Applied','Applied','','Applied','','Applied']], ['ADMPRD', ['Applied','Applied','','Scheduled','','']],
+  ['RAD', ['Applied','Applied','Applied','Applied','','Applied']], ['RADTST', ['Applied','Applied','Applied','','','Pending']],
+  ['RADSTG', ['Applied','Applied','','Applied','','Pending']], ['RADPRD', ['Applied','Applied','','Scheduled','','']],
+  ['SMARTAID', ['Applied','NA','Applied','Applied','','Applied']], ['SMARTAIP', ['Applied','NA','','Scheduled','','']],
+  ['MAPLELWR', ['Applied','NA','','','','Applied']], ['MAPLEPRD', ['Applied','NA','','','','']],
+  ['CMSAPDEV', ['Applied','Applied','Applied','','','Applied']], ['CMSAPPRD', ['Applied','Applied','','','','']],
+  ['ELMLCD', ['NA','NA','NA','NA','NA','']]
+].map((r, i) => ({ db: r[0], m: r[1], job: i === 0 ? PS_JOB : '', tpl: i === 0 ? PS_TPL : '' }));
+const psState = { mi: PS_MONTHS.length - 1, s: 'all', q: '' };
+dash.draw('statuspanel', (el) => {
+  const mi = psState.mi;
+  const cnt = { Applied: 0, Pending: 0, Scheduled: 0, NA: 0, '': 0 };
+  PS_DB.forEach((r) => { cnt[r.m[mi]]++; });
+  const kids = [];
+  kids.push(mk('h2', 'op-h', 'Patch status by database'));
+  kids.push(mk('p', 'op-note', 'One row per database and one column per month. Applied = installed, Pending = still to do, Scheduled = date booked, NA = not applicable, Not updated = left blank in the tracking sheet.'));
+  const kp = mk('div', 'ps-k5');
+  [['Applied', cnt.Applied, '#1f9a8a', 'Installed'], ['Pending', cnt.Pending, '#f08c00', 'Still to do'], ['Scheduled', cnt.Scheduled, '#e6b800', 'Date booked'], ['NA', cnt.NA, '#b00020', 'Not applicable'], ['Not updated', cnt[''], '#94a3b8', 'Blank in the sheet']].forEach((k) => {
+    const d = mk('div', 'ps-k'); d.style.setProperty('--c', k[2]);
+    d.append(mk('small', '', k[0] + ' in ' + PS_MONTHS[mi]), mk('b', '', String(k[1])), mk('em', '', k[3])); kp.append(d);
+  });
+  kids.push(kp);
+  const bar = mk('div', 'ps-bar');
+  [['Applied', '#1f9a8a'], ['Pending', '#f08c00'], ['Scheduled', '#e6b800'], ['NA', '#b00020'], ['', '#cfd4de']].forEach((x) => { const i = mk('i'); i.style.width = (100 * cnt[x[0]] / PS_DB.length) + '%'; i.style.background = x[1]; bar.append(i); });
+  kids.push(bar);
+  const f = mk('div', 'ps-flt');
+  const sel = mk('select');
+  PS_MONTHS.forEach((m, i) => { const o = mk('option', '', m + ' 2026'); o.value = String(i); if (i === mi) o.selected = true; sel.append(o); });
+  sel.addEventListener('change', () => { psState.mi = Number(sel.value); dash.draw('statuspanel'); });
+  f.append(sel);
+  [['all', 'All'], ['Applied', 'Applied'], ['Pending', 'Pending'], ['Scheduled', 'Scheduled'], ['NA', 'NA'], ['blank', 'Not updated']].forEach((x) => {
+    const b = mk('button', psState.s === x[0] ? 'on' : '', x[1]); b.type = 'button';
+    b.addEventListener('click', () => { psState.s = x[0]; dash.draw('statuspanel'); }); f.append(b);
+  });
+  const q = mk('input'); q.placeholder = 'Search DB'; q.value = psState.q;
+  q.addEventListener('input', () => { psState.q = q.value; dash.draw('statuspanel'); const n = el.querySelector('.ps-flt input'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+  f.append(q); kids.push(f);
+  const tb = mk('table', 'ps-tbl'), th = mk('thead'), hr = mk('tr');
+  ['Job name', 'Template', 'DB'].forEach((c) => hr.append(mk('th', '', c)));
+  PS_MONTHS.forEach((m, i) => hr.append(mk('th', i === mi ? 'cur' : '', m)));
+  th.append(hr); tb.append(th);
+  const bd = mk('tbody');
+  PS_DB.filter((r) => { const v = r.m[mi]; return (psState.s === 'all' || (psState.s === 'blank' ? v === '' : v === psState.s)) && (!psState.q || r.db.toLowerCase().includes(psState.q.toLowerCase())); }).forEach((r) => {
+    const t = mk('tr');
+    t.append(mk('td', 'ps-job', r.job || '-'), mk('td', 'ps-tpl', r.tpl || '-'), mk('td', 'ps-db', r.db));
+    r.m.forEach((v, i) => { const c = mk('td', i === mi ? 'cur' : ''); c.append(mk('span', 'ps-chip ' + (v ? v.toLowerCase() : 'blank'), v || 'Not updated')); t.append(c); });
+    bd.append(t);
+  });
+  tb.append(bd);
+  const box = mk('div', 'ps-box'); box.append(tb); kids.push(box);
+  if (!bd.children.length) kids.push(mk('p', 'op-note', 'No databases match this filter.'));
+  el.replaceChildren(...kids);
+});
 document.querySelector('.op-print').addEventListener('click', () => {
   printTried = true;
   try { window.print(); } catch (e) {}
