@@ -142,6 +142,12 @@ html,body{margin:0;background:#f4f5f8}
 .ps-k5{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem}
 .ps-k{border-radius:1rem;padding:1rem 1.2rem;border:1px solid var(--color-border-line);border-top:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);transition:transform .18s,box-shadow .18s}
 .ps-k:hover{transform:scale(1.07);box-shadow:0 14px 28px rgba(60,20,40,.22);position:relative;z-index:5}
+.op-kpis .op-kpi{border-radius:2.2rem;border:2px solid var(--kc);padding:1.3rem 1.6rem;background:radial-gradient(circle at 30% 20%,#fff,color-mix(in srgb,var(--kc) 14%,#fff));box-shadow:0 8px 18px color-mix(in srgb,var(--kc) 25%,transparent);position:relative}
+.ps-k{border-radius:2.2rem;border:2px solid var(--c);padding:1.2rem 1.5rem;background:radial-gradient(circle at 30% 20%,#fff,color-mix(in srgb,var(--c) 14%,#fff));box-shadow:0 8px 18px color-mix(in srgb,var(--c) 25%,transparent)}
+.op-kpis .op-kpi:hover,.ps-k:hover{transform:scale(1.2);z-index:20;box-shadow:0 20px 40px rgba(60,20,40,.35)}
+.op-kpis .op-kpi,.ps-k{transition:transform .2s ease,box-shadow .2s ease}
+@media (prefers-reduced-motion:reduce){.op-kpis .op-kpi:hover,.ps-k:hover{transform:none}}
+@media print{.op-kpis .op-kpi:hover,.ps-k:hover{transform:none}}
 .ps-k small{font-weight:600}.ps-k b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:2rem;color:var(--c);margin:.3rem 0}.ps-k em{font-style:normal;font-size:.78rem;color:var(--color-fg-muted)}
 .ps-bar{height:.9rem;border-radius:999px;background:#e5e7ee;overflow:hidden;display:flex;margin:.8rem 0}.ps-bar i{display:block;height:100%}
 .ps-flt{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
